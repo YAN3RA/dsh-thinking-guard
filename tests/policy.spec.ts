@@ -453,8 +453,15 @@ describe('capability-menu-policy plugin', () => {
     expect(decision.kind).toBe('enter')
     if (decision.kind !== 'enter') return
     const [filtered] = decision.messages
-    const source = filtered.source as { kind: string; entries: Array<{ name: string }> }
-    expect(source.entries.map(entry => entry.name)).toEqual(['frontend-design'])
+    const source = filtered.source as {
+      kind: string
+      entries: Array<{ name: string }>
+      visible?: Array<{ name: string }>
+    }
+    // The original entries stay intact so downstream consumers can detect
+    // catalog changes; the Resident subset travels in `visible`.
+    expect(source.entries.map(entry => entry.name)).toEqual(['frontend-design', 'legacy-skill'])
+    expect(source.visible?.map(entry => entry.name)).toEqual(['frontend-design'])
     const text = (filtered.content[0] as { text: string }).text
     expect(text).toContain('<available_skills>')
     expect(text).not.toContain('legacy-skill')

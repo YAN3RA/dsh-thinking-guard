@@ -785,7 +785,12 @@ export async function apply(ctx: Context, config: Config = {}): Promise<void> {
       return {
         ...message,
         content: [{ type: 'text' as const, text: renderSkillCatalog(kept) }],
-        source: { ...message.source, entries: kept } as unknown as typeof message.source,
+        // Keep the unfiltered entries: downstream consumers (notably Deep PTC's
+        // skill manager) hash `source.entries` to detect catalog changes, so
+        // replacing them with the filtered subset makes every step look changed
+        // and republishes the full catalog on every turn. The Resident subset
+        // travels in `visible` instead.
+        source: { ...message.source, visible: kept } as unknown as typeof message.source,
       }
     })
     if (!changed) return decision
